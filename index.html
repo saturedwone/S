@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Get Key</title>
+    <style>
+        body {
+            background-color: #000000;
+            color: #ffffff;
+            font-family: 'Courier New', Courier, monospace;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            text-align: center;
+        }
+        .container {
+            background-color: #121212;
+            padding: 40px;
+            border-radius: 8px;
+            box-shadow: 0 0 20px rgba(255, 255, 255, 0.05);
+            width: 350px;
+            max-width: 90%;
+        }
+        input[type="text"] {
+            width: 100%;
+            padding: 12px;
+            margin: 20px 0;
+            background-color: #000000;
+            border: 1px solid #333;
+            color: #fff;
+            text-align: center;
+            font-size: 14px;
+            border-radius: 4px;
+            box-sizing: border-box;
+            outline: none;
+        }
+        button {
+            padding: 12px 30px;
+            font-size: 16px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+            background-color: #ffffff;
+            color: #000000;
+            transition: 0.2s;
+            width: 100%;
+        }
+        button:hover {
+            background-color: #cccccc;
+        }
+        .loading {
+            font-size: 18px;
+            animation: pulse 1.5s infinite;
+        }
+        @keyframes pulse {
+            0% { opacity: 0.5; }
+            50% { opacity: 1; }
+            100% { opacity: 0.5; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container" id="app">
+        </div>
+
+    <script>
+        // Tu lista de Keys (Añade el resto separadas por comillas y comas)
+        const keys = [
+            "Satured-key-SuRP5ASSRec9hvCd", "Satured-key-V02kpm9yBzBQZATT", "Satured-key-m3G4N42Mno47hJ0c",
+            "Satured-key-DZdYEsxz8XZxYKqG", "Satured-key-RvO3FdNSUPGrz2h2", "Satured-key-qhdCYufSPZYS3BKg",
+            "Satured-key-KoK6z5HwPwJfC8Sb", "Satured-key-p06ZUwajjLPLOSHh", "Satured-key-xIOhuQDgaFxEzfoA",
+            "Satured-key-7VK0Kgv3N77axiVW", "Satured-key-cXWtukRaN6dT9bqM", "Satured-key-YPuldAZhcDsEIt5u",
+            "Satured-key-NWpf3VRhVPojgxpM", "Satured-key-6ck4OEZZOaM6gtI7", "Satured-key-YIz9XGktzg5EEkhJ",
+            "Satured-key-fKWPfaflmRlsn5T4", "Satured-key-1zOU22NkkMzARLZT", "Satured-key-DzMv5sev0KRiiLKf",
+            "Satured-key-8OPlkGKOjInPk8s8", "Satured-key-q6n2AZMqIYaJyufo", "Satured-key-gbpOCVSZh82QixXT",
+            "Satured-key-WfJhvHg8OqHYvpXv", "Satured-key-2oBDFqRf4GmEsRYi", "Satured-key-SCPSdQer1X996FRy"
+        ];
+
+        const appDiv = document.getElementById("app");
+        const urlParams = new URLSearchParams(window.location.search);
+        const pageId = urlParams.get('id');
+
+        // Función para convertir la ID aleatoria en un número fijo para elegir siempre la misma Key
+        function getIndexFromId(id) {
+            let hash = 0;
+            for (let i = 0; i < id.length; i++) {
+                hash = id.charCodeAt(i) + ((hash << 5) - hash);
+            }
+            return Math.abs(hash) % keys.length;
+        }
+
+        // Función para copiar la Key
+        window.copyKey = function() {
+            const keyBox = document.getElementById("keyBox");
+            keyBox.select();
+            keyBox.setSelectionRange(0, 99999);
+            navigator.clipboard.writeText(keyBox.value);
+            
+            const btn = document.getElementById("copyBtn");
+            btn.innerText = "¡Copiado!";
+            setTimeout(() => { btn.innerText = "Copy"; }, 2000);
+        }
+
+        // LÓGICA PRINCIPAL
+        if (pageId) {
+            // --- ESTAMOS EN LA WEB CLONADA ---
+            // Como hay una ID, mostramos la interfaz de la Key permanentemente
+            const keyIndex = getIndexFromId(pageId);
+            const myKey = keys[keyIndex];
+
+            appDiv.innerHTML = `
+                <h2>Your Access Key</h2>
+                <input type="text" id="keyBox" value="${myKey}" readonly>
+                <button id="copyBtn" onclick="copyKey()">Copy</button>
+                <p style="font-size: 12px; color: #666; margin-top: 20px;">ID: ${pageId}</p>
+            `;
+        } else {
+            // --- ESTAMOS EN LA WEB PRINCIPAL ---
+            appDiv.innerHTML = `<div class="loading">Generando web segura...<br>Por favor espera.</div>`;
+
+            const lastTime = localStorage.getItem('saturedGenTime');
+            const lastId = localStorage.getItem('saturedGenId');
+            const now = Date.now();
+            const twentyFourHours = 24 * 60 * 60 * 1000;
+
+            if (lastTime && lastId && (now - lastTime < twentyFourHours)) {
+                // Aún no pasan 24 horas, lo mandamos a su clon viejo
+                setTimeout(() => {
+                    window.location.href = '?id=' + lastId;
+                }, 2500);
+            } else {
+                // Ya pasaron 24 horas (o es primera vez), generamos un clon nuevo
+                const newId = Math.random().toString(36).substring(2, 15) + Math.random().toString(36).substring(2, 15);
+                localStorage.setItem('saturedGenTime', now);
+                localStorage.setItem('saturedGenId', newId);
+                
+                setTimeout(() => {
+                    window.location.href = '?id=' + newId;
+                }, 3500); // Espera 3.5 segundos antes de redirigir
+            }
+        }
+    </script>
+</body>
+</html>
